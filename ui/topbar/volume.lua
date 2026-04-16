@@ -12,13 +12,14 @@ local dpi = Dpi
 local gshape = require("gears.shape")
 local gtable = require("gears.table")
 local capsule = require("widget.capsule")
-local aplacement = require("awful.placement")
-local widget_helper = require("core.widget")
 local mebox = require("widget.mebox")
 local mouse_helper = require("core.mouse")
 local pango = require("utils.pango")
 local css = require("utils.css")
 local hui = require("utils.thickness")
+local tcolor = require("utils.color")
+local noice = require("core.style")
+local ui_controller = require("ui.controller")
 
 
 local volume_widget = { mt = {} }
@@ -39,13 +40,10 @@ function volume_widget:refresh()
         or styles.normal
     self:apply_style(style)
 
-    local volume_text = data.is_set and string.format(text_format, data.volume) or error_text
     local bar_fg = style.fg
     local bar_bg = beautiful.get_progressbar_bg(style.fg)
 
-    local text_widget = self:get_children_by_id("text")[1]
-    text_widget:set_markup(pango.span { fgcolor = bar_fg, volume_text })
-
+    -- Update topbar icon
     local wave1_fill = (not data.muted and data.volume <= 0) and bar_bg or bar_fg
     local wave2_fill = (not data.muted and data.volume <= 30) and bar_bg or bar_fg
     local wave3_fill = (not data.muted and data.volume <= 70) and bar_bg or bar_fg
@@ -63,10 +61,18 @@ function volume_widget:refresh()
     local icon_widget = self:get_children_by_id("icon")[1]
     icon_widget:set_stylesheet(icon_stylesheet)
 
-    local bar_widget = self:get_children_by_id("bar")[1]
-    bar_widget:set_value(data.volume)
-    bar_widget:set_color(bar_fg)
-    bar_widget:set_background_color(bar_bg)
+    -- Update popup contents
+    local popup_widget = self._private.popup_widget
+    if popup_widget then
+        local volume_text = data.is_set and string.format(text_format, data.volume) or error_text
+        local text_widget = popup_widget:get_children_by_id("popup_text")[1]
+        text_widget:set_markup(pango.span { fgcolor = bar_fg, volume_text })
+
+        local bar_widget = popup_widget:get_children_by_id("popup_bar")[1]
+        bar_widget:set_value(data.volume)
+        bar_widget:set_color(bar_fg)
+        bar_widget:set_background_color(bar_bg)
+    end
 end
 
 function volume_widget:update(data)
@@ -99,41 +105,49 @@ function volume_widget:show_tools(command)
     end)
 end
 
+function volume_widget:show_popup()
+    local popup = self._private.popup
+    if popup.visible or not ui_controller.enter(popup) then
+        return
+    end
+    popup.visible = true
+    self:refresh()
+end
+
+function volume_widget:hide_popup()
+    local popup = self._private.popup
+    popup.visible = false
+    ui_controller.leave(popup)
+    self:refresh()
+end
+
+function volume_widget:toggle_popup()
+    if self._private.popup.visible then
+        self:hide_popup()
+    else
+        self:show_popup()
+    end
+end
+
 function volume_widget.new(wibar)
     local self = wibox.widget {
         widget = capsule,
         margins = hui.new {
             top = beautiful.wibar.paddings.top,
-            right = beautiful.capsule.default_style.margins.right,
             bottom = beautiful.wibar.paddings.bottom,
-            left = beautiful.capsule.default_style.margins.left,
+        },
+        paddings = hui.new {
+            beautiful.capsule.default_style.paddings.top,
+            dpi(10),
+            beautiful.capsule.default_style.paddings.bottom,
         },
         {
-            layout = wibox.layout.fixed.horizontal,
-            spacing = beautiful.capsule.item_content_spacing,
+            layout = wibox.layout.stack,
             {
                 id = "icon",
                 widget = wibox.widget.imagebox,
                 resize = true,
                 image = beautiful.icon("volume.svg"),
-            },
-            {
-                id = "text",
-                widget = wibox.widget.textbox,
-            },
-            {
-                id = "bar_container",
-                layout = wibox.container.place,
-                valign = "center",
-                {
-                    id = "bar",
-                    widget = wibox.widget.progressbar,
-                    shape = function(cr, width, height) gshape.rounded_rect(cr, width, height, dpi(4)) end,
-                    bar_shape = function(cr, width, height) gshape.rounded_rect(cr, width, height, dpi(4)) end,
-                    max_value = 100,
-                    forced_width = beautiful.capsule.bar_width,
-                    forced_height = beautiful.capsule.bar_height,
-                },
             },
         },
     }
@@ -143,6 +157,78 @@ function volume_widget.new(wibar)
     self._private.data = {}
 
     self._private.wibar = wibar
+
+    -- Create the popup with text + slider bar
+    local popup_content = wibox.widget {
+        widget = capsule,
+        enable_overlay = false,
+        {
+            layout = wibox.layout.fixed.horizontal,
+            spacing = beautiful.capsule.item_content_spacing,
+            {
+                id = "popup_text",
+                widget = wibox.widget.textbox,
+            },
+            {
+                id = "popup_bar_container",
+                layout = wibox.container.place,
+                valign = "center",
+                {
+                    id = "popup_bar",
+                    widget = wibox.widget.progressbar,
+                    shape = function(cr, width, height) gshape.rounded_rect(cr, width, height, dpi(4)) end,
+                    bar_shape = function(cr, width, height) gshape.rounded_rect(cr, width, height, dpi(4)) end,
+                    max_value = 100,
+                    forced_width = dpi(120),
+                    forced_height = beautiful.capsule.bar_height,
+                },
+            },
+        },
+    }
+
+    self._private.popup_widget = popup_content
+
+    local popup_placement = beautiful.wibar.build_placement(self, self._private.wibar)
+
+    self._private.popup = awful.popup {
+        ontop = true,
+        visible = false,
+        placement = popup_placement,
+        widget = {
+            widget = wibox.container.constraint,
+            strategy = "max",
+            height = beautiful.wibar.item_height,
+            popup_content,
+        },
+    }
+
+    -- Attach slider to popup bar
+    local popup_bar_container = popup_content:get_children_by_id("popup_bar_container")[1]
+
+    mouse_helper.attach_slider {
+        wibox = self._private.popup,
+        widget = popup_bar_container,
+        minimum = 0,
+        maximum = 100,
+        coerce_value = function(volume)
+            return math.floor(volume)
+        end,
+        start = function()
+            if self._private.is_dragging then
+                return false
+            end
+            self._private.is_dragging = true
+            return true
+        end,
+        update = function(volume)
+            self._private.data.volume = volume
+            self:refresh()
+        end,
+        finish = function(volume)
+            self._private.is_dragging = false
+            volume_service.set_volume(volume, true)
+        end,
+    }
 
     self._private.menu = mebox {
         item_width = dpi(180),
@@ -161,9 +247,12 @@ function volume_widget.new(wibar)
         },
     }
 
-    local bar_container = self:get_children_by_id("bar_container")[1]
-
     self.buttons = binding.awful_buttons {
+        binding.awful({}, btn.left, function()
+            if not self._private.menu.visible then
+                self:toggle_popup()
+            end
+        end),
         binding.awful({}, btn.middle, function()
             if self._private.menu.visible then
                 return
@@ -180,33 +269,8 @@ function volume_widget.new(wibar)
             if self._private.menu.visible then
                 return
             end
-            volume_service.change_volume(trigger.direction * 2, true)
+            volume_service.change_volume(trigger.direction * -2, true)
         end),
-    }
-
-    mouse_helper.attach_slider {
-        wibox = self._private.wibar,
-        widget = bar_container,
-        minimum = 0,
-        maximum = 100,
-        coerce_value = function(volume)
-            return math.floor(volume)
-        end,
-        start = function()
-            if self._private.menu.visible or self._private.is_dragging then
-                return false
-            end
-            self._private.is_dragging = true
-            return true
-        end,
-        update = function(volume)
-            self._private.data.volume = volume
-            self:refresh()
-        end,
-        finish = function(volume)
-            self._private.is_dragging = false
-            volume_service.set_volume(volume, true)
-        end,
     }
 
     capi.awesome.connect_signal("volume::update", function(data) self:update(data) end)

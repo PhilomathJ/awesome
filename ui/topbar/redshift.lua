@@ -1,4 +1,4 @@
--- DEPENDENCIES (feature flag "redshift_widget"): sct
+-- DEPENDENCIES (feature flag "redshift_widget"): redshift
 
 local config = require("rice.config")
 if not config.features.redshift_widget then
@@ -70,7 +70,7 @@ end
 
 function redshift_widget:update(temperature)
     self:update_local_only(temperature)
-    awful.spawn("sct " .. tostring(self._private.data.temperature))
+    awful.spawn("redshift -P -O " .. tostring(self._private.data.temperature))
 end
 
 function redshift_widget.new(wibar, on_dashboard)

@@ -13,7 +13,6 @@ local gtimer = require("gears.timer")
 local gtable = require("gears.table")
 local capsule = require("widget.capsule")
 local mebox = require("widget.mebox")
-local clock_icon = require("widget.clock_icon")
 local aplacement = require("awful.placement")
 local widget_helper = require("core.widget")
 local htable = require("utils.table")
@@ -137,12 +136,6 @@ local function initialize_time_widget(self, style)
         layout = wibox.layout.fixed.horizontal,
         spacing = beautiful.capsule.item_content_spacing,
         {
-            id = "icon",
-            widget = wibox.widget.imagebox,
-            resize = true,
-            stylesheet = clock_icon.generate_style(style.fg),
-        },
-        {
             id = "text",
             widget = wibox.widget.textclock,
         },
@@ -193,14 +186,6 @@ local function initialize_time_widget(self, style)
         },
     }
 
-    gtimer {
-        timeout = 60,
-        autostart = true,
-        call_now = true,
-        callback = function()
-            self._private.time_widget.icon:set_image(clock_icon.generate_svg())
-        end,
-    }
 end
 
 function datetime_widget.new(wibar)

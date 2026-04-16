@@ -19,7 +19,7 @@ local redshift_widget = require("ui.topbar.redshift")
 local datetime_widget = require("ui.topbar.datetime")
 local tools_widget = require("ui.topbar.tools")
 local power_widget = require("ui.topbar.power")
-local media_player_widget = require("ui.topbar.media_player")
+
 
 
 capi.screen.connect_signal("request::desktop_decoration", function(screen)
@@ -68,9 +68,7 @@ capi.screen.connect_signal("request::desktop_decoration", function(screen)
     local left = wibar:get_children_by_id("#left")[1]
     left:add(layoutbox_widget.new(wibar))
     left:add(screen.topbar.clientlist)
-    if is_primary then
-        left:add(media_player_widget.new(wibar))
-    end
+
 
     local middle = wibar:get_children_by_id("#middle")[1]
     middle:add(screen.topbar.taglist)
@@ -85,9 +83,7 @@ capi.screen.connect_signal("request::desktop_decoration", function(screen)
         if config.features.weather_widget then
             right:add(weather_widget.new(wibar))
         end
-        -- if config.features.redshift_widget then
-        --     right:add(redshift_widget.new(wibar))
-        -- end
+
         right:add(tools_widget.new(wibar))
         right:add(systray_widget.new(wibar))
         right:add(datetime_widget.new(wibar))
