@@ -1,4 +1,4 @@
-# Awesome Window Manager (et al) Configuration
+# Awesome Window Manager Configuration Project
 
 ## Installation
 
@@ -38,8 +38,17 @@ sudo pacman -S rofi-emoji rofi-calc
 [awesomewm-repo]: https://github.com/PhilomathJ/awesome_source
 [my-rofi-repo]: https://github.com/PhilomathJ/rofi
 
-## ToDo's
+## Outstanding ToDo's
 
 - [x] Fix screenshots with `maim`
 - [ ] Configure screen brightness utlility
-- [ ] Configure color temerature utility
+- [x] Configure screen color temperature utility
+- [x] Fix the Network Wibar widget now that I am using a different ethernet interface name
+- [ ] Get the autorun apps working better
+- [ ] Investigate using a better calculator than KCalc
+- [ ] Find more ways to make use of Rofi
+- [ ] Find ways to create an on demand "cheatsheet" that I can summon from the Rofi launcher, appear as a modal window focused in the middle of the screen then are dismissed with a keystroke or Esc. This will be for things like:
+    - tmux keystrokes
+    - Markdown syntax
+    - Git commands
+
