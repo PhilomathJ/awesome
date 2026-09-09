@@ -19,7 +19,7 @@ local function run(command, pidof)
     findme = command:sub(0, firstspace - 1)
   end
 
-  awful.spawn.easy_async_with_shell(string.format("pgRrep -u $USER -x %s > /dev/null || (%s)", pidof or findme, command))
+  awful.spawn.easy_async_with_shell(string.format("pgrep -u $USER -x %s > /dev/null || (%s)", pidof or findme, command))
 end
 
 
@@ -37,6 +37,9 @@ end
 
 -- Start KDE polkit agent (required for GUI authentication like Pamac)
 run_once("/usr/lib/polkit-kde-authentication-agent-1")
+
+-- Lock screen before suspend / sleep
+run_once("xss-lock --transfer-sleep-lock -- i3lock --nofork -c 000000")
 
 local applications = {
   -- "nitrogen --restore", -- wallpaper

@@ -55,7 +55,7 @@ config.power = {
   suspend = "systemctl suspend",
   kill_session = "loginctl kill-session ''",
   lock_session = "loginctl lock-session",
-  lock_screen = "light-locker-command --lock",
+  lock_screen = "loginctl lock-session",
 }
 
 config.actions = {
