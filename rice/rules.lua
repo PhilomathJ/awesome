@@ -414,31 +414,43 @@ ruled.client.connect_signal("request::rules", function()
   }
   ----------------------------------------------------------------------------------------------------
   ----------------------------------------------------------------------------------------------------
-  -- Proton Pass PWA
+  -- Proton Desktop Apps
   ruled.client.append_rules {
+    -- Proton Mail Desktop (on tags 5 and 6)
     {
-      rule = {
-        instance = "crx_hkhckfoofhljcngmlnlojcbplgkcpcab",
-        class = "Brave-browser",
+      id = "proton_mail_desktop",
+      rule_any = {
+        class = { "Proton Mail" },
+        name = { "Proton Mail" },
       },
       properties = {
-        screen = screen["DP-0"],
-        tag = "6",
-        floating = false,
-        titlebars_enabled = false,
+        screen = my_screens.main_monitor.index,
+        tags = { "5", "6" },
         switch_to_tags = true,
-        ontop = true,
+        callback = function(c)
+          local s = c.screen
+          if s.tags[5] then s.tags[5].name = "Mail" end
+          if s.tags[6] then s.tags[6].name = "Proton" end
+          c.first_tag.layout = awful.layout.suit.max
+        end,
       },
-      callback = function(c)
-        --Rename tag 6 on screen: HP to "Proton"
-        local t = screen["DP-0"].tags[6]
-        if t then
-          t.name = "Proton"
-          t.layout = awful.layout.suit.tile.left
-          -- Reduce the unmber of primary clients for this layout
-          t.master_count = 0
-        end
-      end,
+    },
+    -- Proton Pass and Meet Desktop (on tag 6)
+    {
+      id = "proton_pass_meet_desktop",
+      rule_any = {
+        class = { "Proton Pass", "Proton Meet" },
+        name = { "Proton Pass", "Proton Meet" },
+      },
+      properties = {
+        screen = my_screens.main_monitor.index,
+        tag = "6", -- Proton
+        switch_to_tags = true,
+        callback = function(c)
+          c.first_tag.name = "Proton"
+          c.first_tag.layout = awful.layout.suit.max
+        end,
+      },
     },
   }
   ----------------------------------------------------------------------------------------------------

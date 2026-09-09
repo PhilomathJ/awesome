@@ -15,6 +15,9 @@ local apps = {
             "brave-browser.desktop",
             "spotify.desktop",
             "signal.desktop",
+            "proton-mail.desktop",
+            "proton-pass.desktop",
+            "proton-meet.desktop",
             -- "freetube.desktop",
             {
                 id = "code.desktop",

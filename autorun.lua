@@ -19,7 +19,7 @@ local function run(command, pidof)
     findme = command:sub(0, firstspace - 1)
   end
 
-  awful.spawn.easy_async_with_shell(string.format("pgrep -u $USER -x %s > /dev/null || (%s)", pidof or findme, command))
+  awful.spawn.easy_async_with_shell(string.format("pgRrep -u $USER -x %s > /dev/null || (%s)", pidof or findme, command))
 end
 
 
