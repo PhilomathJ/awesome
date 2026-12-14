@@ -12,6 +12,7 @@ local config = {}
 ---@field torrent_widget boolean?
 ---@field weather_widget boolean?
 ---@field redshift_widget boolean?
+---@field brightness_widget boolean?
 ---@field wallpaper_menu boolean?
 config.features = {
   screenshot_tools = true,
@@ -19,6 +20,7 @@ config.features = {
   torrent_widget = false,
   weather_widget = false,
   redshift_widget = true,
+  brightness_widget = true,
   wallpaper_menu = false,
 }
 

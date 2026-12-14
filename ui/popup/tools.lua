@@ -11,6 +11,7 @@ local capsule = require("widget.capsule")
 local noice = require("core.style")
 local config = require("rice.config")
 local redshift_widget = require("ui.topbar.redshift")
+local brightness_widget = require("ui.topbar.brightness")
 local ui_controller = require("ui.controller")
 
 
@@ -98,6 +99,14 @@ function M.new(args)
             strategy = "max",
             height = beautiful.wibar.item_height,
             redshift_widget(self, true),
+        })
+    end
+    if config.features.brightness_widget then
+        container:add(wibox.widget {
+            widget = wibox.container.constraint,
+            strategy = "max",
+            height = beautiful.wibar.item_height,
+            brightness_widget(self, true),
         })
     end
 
