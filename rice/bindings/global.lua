@@ -410,6 +410,14 @@ local global_bindings = {
     on_press = function() awful.spawn(config.actions.qr_code_clipboard) end,
   },
 
+  binding.new {
+    modifiers = { mod.shift, mod.super },
+    triggers = "v",
+    path = "Action",
+    description = "View image from clipboard",
+    on_press = function() awful.spawn.with_shell(config.actions.view_clipboard_image) end,
+  },
+
 
   binding.new {
     modifiers = {},

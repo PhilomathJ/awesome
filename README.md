@@ -26,12 +26,13 @@ sudo pacman -S rofi-emoji rofi-calc
 
 > :white_check_mark: **Shortcuts**
 >
-> | keys                         | description              |
-> | :--------------------------- | :----------------------- |
-> | Super + h                    | Show shortcuts help menu |
-> | Super + Enter                | Open terminal            |
-> | Super + Shift + ` (backtick) | Close client             |
-> | Alt + Space                  | Rofi Launcher            |
+> | keys                         | description               |
+> | :--------------------------- | :------------------------ |
+> | Super + h                    | Show shortcuts help menu  |
+> | Super + Enter                | Open terminal             |
+> | Super + Shift + ` (backtick) | Close client              |
+> | Shift + Super + v            | View image from clipboard |
+> | Alt + Space                  | Rofi Launcher             |
 
 [my-awesome-repo]: https://github.com/PhilomathJ/awesome
 [kosorin-rice-repo]: https://github.com/PhilomathJ/awesome-rice-kosorin

@@ -63,6 +63,7 @@ config.actions = {
   show_launcher = "rofi -show drun",
   show_emoji_picker = "ibus emoji",
   -- show_emoji_picker = config.places.config .. "/rofi/emoji-run.sh",
+  view_clipboard_image = "xclip -selection clipboard -t image/png -o | feh -F -",
 }
 
 config.commands = {}
